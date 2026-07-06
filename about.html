@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>القرآن الكريم</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- شعار المتصفح -->
+<style>
+body {
+    margin: 0;
+    font-family: 'Amiri', serif;
+    direction: rtl;
+    background: linear-gradient(135deg, #1e6485, #232a2c, #223036);
+    color: rgb(242, 238, 238);
+}
+
+.container {
+    padding: 20px;
+    text-align: center;
+}
+
+h1 { font-size: 35px; }
+
+input, select {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    margin: 5px;
+}
+
+button {
+    padding: 10px;
+    border: none;
+    background: #01c8fa;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.card {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover { transform: scale(1.05); }
+
+.ayah {
+    background: rgba(255,255,255,0.1);
+    margin: 10px;
+    padding: 15px;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.ayah:hover { background: rgba(0,200,255,0.2); }
+
+.active { background: rgba(0,200,255,0.4); }
+
+.dark { background: black; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🕌 القرآن الكريم</h1>
+
+<button onclick="toggleDark()">🌙 وضع ليلي</button>
+
+<br>
+
+<!-- 🎤 القارئ -->
+<label>🎤 القارئ:</label>
+<select id="reciter" onchange="changeReciter()"></select>
+
+<br>
+<hr>
+
+<h3>📖 الورد اليومي</h3>
+<input type="number" id="dailyVerses" placeholder="عدد الآيات يوميًا">
+<button onclick="saveWird()">💾 حفظ</button>
+<p id="wirdStatus"></p>
+
+<div>
+    <button onclick="playAudio()">▶️ تشغيل</button>
+    <button onclick="pauseAudio()">⏸️ إيقاف</button>
+    <button onclick="prevAyah()">⏮️ السابق</button>
+    <button onclick="nextAyah()">⏭️ التالي</button>
+</div>
+
+<button onclick="loadSurahs()">⬅ رجوع</button>
+
+<hr>
+
+<h3>⏰ تذكير الصلاة</h3>
+<button onclick="enablePrayerReminder()">🔔 تفعيل</button>
+<p id="reminderStatus"></p>
+
+<div id="content"></div>
+
+</div>
+
+<script>
+
+let content = document.getElementById("content");
+
+let audioList = [];
+let currentIndex = 0;
+let player = new Audio();
+player.preload = "auto";
+
+let currentReciter = "ar.alafasy";
+
+// 📢 قائمة الشيوخ
+let reciters = [
+    {id: "ar.alafasy", name: "مشاري العفاسي"},
+    {id: "ar.abdulbasitmurattal", name: "عبدالباسط"},
+    {id: "ar.minshawi", name: "المنشاوي"},
+    {id: "ar.husary", name: "الحصري"},
+    {id: "ar.mahermuaiqly", name: "ماهر المعيقلي"},
+    {id: "ar.ahmedajamy", name: "أحمد العجمي"},
+    {id: "ar.saoodshuraym", name: "سعود الشريم"},
+];
+
+// تحميل الشيوخ
+function loadReciters() {
+    let select = document.getElementById("reciter");
+
+    reciters.forEach(r => {
+        let option = document.createElement("option");
+        option.value = r.id;
+        option.textContent = r.name;
+        select.appendChild(option);
+    });
+
+    let saved = localStorage.getItem("reciter");
+    if (saved) {
+        select.value = saved;
+        currentReciter = saved;
+    }
+}
+
+// 📚 السور
+function loadSurahs() {
+    fetch("https://api.alquran.cloud/v1/surah")
+    .then(res => res.json())
+    .then(data => {
+        let html = '<div class="grid">';
+        data.data.forEach(s => {
+            html += `
+            <div class="card" onclick="loadSurah(${s.number})">
+                <h3>${s.name}</h3>
+                <p>سورة ${s.number}</p>
+            </div>`;
+        });
+        html += '</div>';
+        content.innerHTML = html;
+    });
+}
+
+// 📖 سورة
+function loadSurah(id) {
+    window.currentSurahId = id;
+
+    fetch(`https://api.alquran.cloud/v1/surah/${id}/${currentReciter}`)
+    .then(res => res.json())
+    .then(arabic => {
+
+        fetch(`https://api.alquran.cloud/v1/surah/${id}/en.asad`)
+        .then(res => res.json())
+        .then(trans => {
+
+            audioList = [];
+            currentIndex = 0;
+
+            let html = `<h2>${arabic.data.name}</h2>`;
+
+            arabic.data.ayahs.forEach((a, i) => {
+                audioList.push(a.audio);
+
+                html += `
+                <div class="ayah" id="ayah${i}">
+                    <p>${a.text}</p>
+                    <p style="color:#00c6ff;">🌍 ${trans.data.ayahs[i].text}</p>
+                </div>`;
+            });
+
+            content.innerHTML = html;
+            player.onended = () => nextAyah();
+            highlight();
+        });
+    });
+}
+
+// 🎧 تشغيل
+function playAudio() {
+    player.src = audioList[currentIndex];
+    player.play();
+    highlight();
+}
+
+// ⏸️ إيقاف
+function pauseAudio() { player.pause(); }
+
+// ⏭️ التالي
+function nextAyah() {
+    currentIndex++;
+    if (currentIndex < audioList.length) {
+        player.src = audioList[currentIndex];
+        player.play();
+        highlight();
+    }
+}
+
+// ⏮️ السابق
+function prevAyah() {
+    currentIndex--;
+    if (currentIndex >= 0) {
+        player.src = audioList[currentIndex];
+        player.play();
+        highlight();
+    }
+}
+
+// ✨ تمييز
+function highlight() {
+    document.querySelectorAll(".ayah").forEach(e => e.classList.remove("active"));
+    let el = document.getElementById("ayah" + currentIndex);
+    if (el) el.classList.add("active");
+}
+
+// 🎤 تغيير القارئ
+function changeReciter() {
+    currentReciter = document.getElementById("reciter").value;
+    localStorage.setItem("reciter", currentReciter);
+
+    if (window.currentSurahId) {
+        loadSurah(window.currentSurahId);
+    }
+}
+
+// 🌙 وضع ليلي
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+
+// 📖 ورد
+function saveWird() {
+    let v = document.getElementById("dailyVerses").value;
+    localStorage.setItem("wird", v);
+    document.getElementById("wirdStatus").innerText = "📖 تم الحفظ: " + v;
+}
+
+// ⏰ تذكير
+function enablePrayerReminder() {
+    Notification.requestPermission().then(p => {
+        if (p === "granted") {
+            document.getElementById("reminderStatus").innerText = "🔔 مفعل";
+        }
+    });
+}
+
+// تشغيل أولي
+loadReciters();
+loadSurahs();
+
+</script>
+
+</body>
+</html>

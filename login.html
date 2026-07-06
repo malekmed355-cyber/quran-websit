@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>القرآن الكريم</title>
+<link rel="icon" href="pngtree-brown-illustration-of-the-quran-that-is-currently-open-png-image_4466719-removebg-preview.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="36x36" href="/favicon-36x36.png">
+<link rel="icon" type="image/png" sizes="300x300" href="/favicon-300x300.png">
+<link rel="manifest" href="/site.webmanifest" crossorigin="use-credentials">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#04aa6d">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Cairo',sans-serif;
+}
+
+body{
+min-height:100vh;
+overflow-x:hidden;
+background:linear-gradient(180deg,#07131d,#0d2332,#12384a);
+color:#fff;
+transition:.4s;}
+h1 { font-size: 35px; color: #fff}
+h3{color: white;}
+input, select {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    margin: 5px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+.btn{
+
+display:inline-block;
+
+text-decoration:none;
+
+padding:14px 35px;
+
+border-radius:50px;
+
+background:#000000;
+
+color:rgb(255, 255, 255);
+
+font-size:18px;
+
+transition:.3s;
+
+}
+
+.btn:hover{
+
+background:#fffb00;
+box-shadow:0 20px 60px rgba(255, 255, 255, 0.3);
+transform:scale(1.05);
+
+
+}
+.card {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover { 
+    transform: scale(1.05); 
+    background-color: beige;
+    color: #000000;
+    box-shadow:0 20px 60px rgba(180, 173, 173, 0.3);
+}
+.stars{
+position:fixed;
+width:100%;
+height:100%;
+overflow:hidden;
+z-index:-3;
+}
+
+.star{
+position:absolute;
+width:3px;
+height:3px;
+background:#fff;
+border-radius:50%;
+animation:twinkle 3s infinite;
+}
+.ayah {
+    background: rgba(17, 17, 17, 0.1);
+    margin: 10px;
+    padding: 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: white;
+}
+.ayah:hover {
+     background: white; 
+     color: black;
+}
+
+.active { background: white; 
+     color: black; }
+
+.dark { background: rgb(185, 77, 77); }
+.container {
+    padding: 20px;
+    text-align: center;
+}
+
+h1 { font-size: 35px; }
+
+input, select {
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    margin: 5px;
+}
+
+button {
+    padding: 10px;
+    border: none;
+    background: #00c6ff;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.card {
+    background: rgba(255,255,255,0.1);
+    padding: 15px;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card:hover { transform: scale(1.05); }
+
+.ayah {
+    background: rgba(255,255,255,0.1);
+    margin: 10px;
+    padding: 15px;
+    border-radius: 15px;
+    cursor: pointer;
+}
+
+.ayah:hover { background: rgba(0,200,255,0.2); }
+
+.active { background: rgba(0,200,255,0.4); }
+
+.dark { background: black; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🕌 القرآن الكريم</h1>
+
+<button onclick="toggleDark()">🌙 وضع ليلي</button>
+
+<br>
+<!-- 🎤 القارئ -->
+<label>🎤 القارئ:</label>
+<select id="reciter" onchange="changeReciter()">
+    <option value="ar.alafasy">مشاري العفاسي</option>
+    <option value="ar.abdulbasitmurattal">عبدالباسط</option>
+    <option value="ar.minshawi">المنشاوي</option>
+    <option value="ar.husary">الحصري</option>
+</select>
+<br>
+<!-- 📖 ورد يومي -->
+<hr>
+<h3>📖 الورد اليومي</h3>
+<input type="number" id="dailyVerses" placeholder="عدد الآيات يوميًا">
+<button onclick="saveWird()">💾 حفظ</button>
+<p id="wirdStatus"></p>
+            <div>
+                <button onclick="playAudio()">▶️ تشغيل</button>
+                <button onclick="pauseAudio()">⏸️ إيقاف</button>
+                <button onclick="prevAyah()">⏮️ السابق</button>
+                <button onclick="nextAyah()">⏭️ التالي</button>
+            </div>
+
+            <button onclick="loadSurahs()">⬅ رجوع</button>
+<!-- ⏰ الصلاة -->
+<hr>
+<h3>⏰ تذكير الصلاة</h3>
+<button onclick="enablePrayerReminder()">🔔 تفعيل</button>
+<p id="reminderStatus"></p>
+
+<div id="content"></div>
+
+</div>
+
+<script>
+
+let content = document.getElementById("content");
+
+let audioList = [];
+let currentIndex = 0;
+let player = new Audio();
+player.preload = "auto";
+
+let currentReciter = "ar.alafasy";
+loadSurahs();
+// 📚 السور
+function loadSurahs() {
+    fetch("https://api.alquran.cloud/v1/surah")
+    .then(res => res.json())
+    .then(data => {
+        let html = '<div class="grid">';
+        data.data.forEach(s => {
+            html += `
+            <div class="card" onclick="loadSurah(${s.number})">
+                <h3>${s.name}</h3>
+                <p>سورة ${s.number}</p>
+            </div>`;
+        });
+        html += '</div>';
+        content.innerHTML = html;
+    });
+}
+
+// 📖 سورة + ترجمة + صوت
+function loadSurah(id) {
+
+    window.currentSurahId = id;
+
+    fetch(`https://api.alquran.cloud/v1/surah/${id}/${currentReciter}`)
+    .then(res => res.json())
+    .then(arabic => {
+
+        fetch(`https://api.alquran.cloud/v1/surah/${id}/en.asad`)
+        .then(res => res.json())
+        .then(trans => {
+
+            audioList = [];
+            currentIndex = 0;
+
+            let html = `<h2>${arabic.data.name}</h2>`;
+
+            arabic.data.ayahs.forEach((a, i) => {
+
+                audioList.push(a.audio);
+
+                html += `
+                <div class="ayah" onclick="getTafsir(${i+1})" id="ayah${i}">
+                    <p>${a.text}</p>
+                    <p style="color:#00c6ff;">🌍 ${trans.data.ayahs[i].text}</p>
+                </div>`;
+            });
+
+            content.innerHTML = html;
+
+            player.onended = () => nextAyah();
+            highlight();
+        });
+    });
+}
+
+// 🎧 تشغيل
+function playAudio() {
+    player.src = audioList[currentIndex];
+    player.play();
+    highlight();
+}
+
+// ⏸️ إيقاف
+function pauseAudio() {
+    player.pause();
+}
+
+// ⏭️ التالي
+function nextAyah() {
+    currentIndex++;
+    if (currentIndex < audioList.length) {
+        player.src = audioList[currentIndex];
+        player.play();
+        highlight();
+    }
+}
+
+// ⏮️ السابق
+function prevAyah() {
+    currentIndex--;
+    if (currentIndex >= 0) {
+        player.src = audioList[currentIndex];
+        player.play();
+        highlight();
+    }
+}
+
+// ✨ تمييز
+function highlight() {
+    document.querySelectorAll(".ayah").forEach(e => e.classList.remove("active"));
+    let el = document.getElementById("ayah" + currentIndex);
+    if (el) el.classList.add("active");
+}
+
+// 🧾 تفسير
+function getTafsir(n) {
+    fetch(`https://api.alquran.cloud/v1/ayah/${window.currentSurahId}:${n}/ar.muyassar`)
+    .then(res => res.json())
+    .then(data => {
+        alert("🧾 التفسير:\n\n" + data.data.text);
+    });
+}
+
+// 🎤 القارئ
+function changeReciter() {
+    currentReciter = document.getElementById("reciter").value;
+    if (window.currentSurahId) loadSurah(window.currentSurahId);
+}
+
+// 🔍 بحث
+function search() {
+    let q = document.getElementById("search").value;
+
+    fetch(`https://api.alquran.cloud/v1/search/${q}/all/ar`)
+    .then(res => res.json())
+    .then(data => {
+        let html = "<h2>نتائج البحث</h2>";
+
+        data.data.matches.forEach(r => {
+            html += `
+            <div class="ayah">
+                <p>${r.text}</p>
+                <small>${r.surah.name}</small>
+            </div>`;
+        });
+
+        html += `<button onclick="loadSurahs()">⬅ رجوع</button>`;
+        content.innerHTML = html;
+    });
+}
+
+// 🌙 وضع ليلي
+function toggleDark() {
+    document.body.classList.toggle("dark");
+}
+
+/* 📖 ورد يومي */
+function saveWird() {
+    let v = document.getElementById("dailyVerses").value;
+    localStorage.setItem("wird", v);
+    document.getElementById("wirdStatus").innerText = "📖 تم الحفظ: " + v;
+}
+
+/* ⏰ تذكير الصلاة */
+function enablePrayerReminder() {
+
+    Notification.requestPermission().then(p => {
+        if (p === "granted") {
+            document.getElementById("reminderStatus").innerText = "🔔 مفعل";
+
+            setInterval(() => {
+                let h = new Date().getHours();
+
+                if ([5,12,15,18,20].includes(h)) {
+                    new Notification("حان وقت الصلاة ⏰");
+                }
+            }, 60000);
+        }
+    });
+}
+// تشغيل أولي
+loadReciters();
+loadSurahs();
+const stars=document.getElementById("stars");
+
+for(let i=0;i<140;i++){
+
+let s=document.createElement("div");
+
+s.className="star";
+
+s.style.top=Math.random()*100+"%";
+
+s.style.left=Math.random()*100+"%";
+
+s.style.animationDelay=Math.random()*4+"s";
+
+stars.appendChild(s);
+
+}
+</script>
+
+</body>
+</html>
